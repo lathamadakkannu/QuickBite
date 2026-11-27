@@ -164,7 +164,7 @@ const modalsHTML = `
     </div>
 </div>
 
-<!-- Restaurant Menu Modal (NEW) -->
+<!-- Restaurant Menu Modal -->
 <div class="restaurant-modal-overlay" id="restaurantModal">
     <div class="restaurant-modal">
         <div class="restaurant-modal-header">
@@ -346,17 +346,307 @@ function renderRestaurants() {
 }
 
 /* ==========================================================
-   6. RESTAURANT MENU MODAL (NEW)
+   6. RESTAURANT MENUS — SEPARATE MENU PER RESTAURANT
    ========================================================== */
 const foodMenus = {
-    default: [
-        { name: "Chicken Biryani", price: 299, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
-        { name: "Paneer Butter Masala", price: 249, veg: true, image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&q=80&w=400" },
-        { name: "Veg Fried Rice", price: 199, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" },
+    // Pizza Hut
+    1: [
+        { name: "Margherita Pizza", price: 199, veg: true, image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&q=80&w=400" },
+        { name: "Pepperoni Pizza", price: 349, veg: false, image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&q=80&w=400" },
+        { name: "Garlic Breadsticks", price: 129, veg: true, image: "https://images.unsplash.com/photo-1619535860434-ba1d8fa12536?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veggie Supreme Pizza", price: 299, veg: true, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken Wings", price: 249, veg: false, image: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Biryani Blues
+    2: [
+        { name: "Hyderabadi Chicken Biryani", price: 299, veg: false, image: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Mutton Biryani", price: 399, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veg Dum Biryani", price: 249, veg: true, image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken 65", price: 219, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" },
+        { name: "Raita", price: 49, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Green Salad Co.
+    3: [
+        { name: "Caesar Salad", price: 249, veg: true, image: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&q=80&w=400" },
+        { name: "Greek Salad", price: 229, veg: true, image: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&q=80&w=400" },
+        { name: "Fruit Bowl", price: 199, veg: true, image: "https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?auto=format&fit=crop&q=80&w=400" },
+        { name: "Quinoa Salad", price: 279, veg: true, image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&q=80&w=400" },
+        { name: "Fresh Juice", price: 99, veg: true, image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Cafe Coffee Day
+    4: [
+        { name: "Cappuccino", price: 149, veg: true, image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&q=80&w=400" },
+        { name: "Cold Coffee", price: 169, veg: true, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chocolate Brownie", price: 129, veg: true, image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veg Sandwich", price: 119, veg: true, image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&q=80&w=400" },
+        { name: "Blueberry Muffin", price: 99, veg: true, image: "https://images.unsplash.com/photo-1607958996333-41aef7caefaa?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Empire Restaurant
+    5: [
+        { name: "Chicken Biryani", price: 249, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Butter Chicken", price: 289, veg: false, image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=400" },
+        { name: "Paneer Tikka", price: 229, veg: true, image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&q=80&w=400" },
         { name: "Butter Naan", price: 49, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" },
-        { name: "Gulab Jamun", price: 99, veg: true, image: "https://media.istockphoto.com/id/1195386909/photo/gulab-jamun-indian-dessert-or-sweet-dish-in-bowl-with-spoon.jpg?s=1024x1024&w=is&k=20&c=0uJaaWSRQDO0ww7zgcmai1fWSLIAD4pXTPN-M2ipc68=" }
+        { name: "Chicken 65", price: 219, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // MTR
+    6: [
+        { name: "Masala Dosa", price: 149, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Idli Vada", price: 99, veg: true, image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=80&w=400" },
+        { name: "Rava Dosa", price: 129, veg: true, image: "https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&q=80&w=400" },
+        { name: "Filter Coffee", price: 49, veg: true, image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&q=80&w=400" },
+        { name: "Bisi Bele Bath", price: 119, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Sweet Treats
+    7: [
+        { name: "Chocolate Cake", price: 199, veg: true, image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&q=80&w=400" },
+        { name: "Ice Cream Sundae", price: 149, veg: true, image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&q=80&w=400" },
+        { name: "Gulab Jamun", price: 99, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" },
+        { name: "Rasgulla", price: 89, veg: true, image: "https://images.unsplash.com/photo-1605197161470-5d2b96d55b3e?auto=format&fit=crop&q=80&w=400" },
+        { name: "Fruit Tart", price: 179, veg: true, image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Meghana Foods
+    8: [
+        { name: "Chicken Biryani", price: 299, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Andhra Chicken Curry", price: 269, veg: false, image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=400" },
+        { name: "Prawn Biryani", price: 349, veg: false, image: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veg Fried Rice", price: 199, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken 65", price: 219, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // The Bowl Company
+    9: [
+        { name: "Teriyaki Chicken Bowl", price: 329, veg: false, image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=400" },
+        { name: "Paneer Tikka Bowl", price: 279, veg: true, image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&q=80&w=400" },
+        { name: "Buddha Bowl", price: 249, veg: true, image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&q=80&w=400" },
+        { name: "Asian Salad", price: 199, veg: true, image: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&q=80&w=400" },
+        { name: "Fresh Juice", price: 99, veg: true, image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // The Burger Club
+    10: [
+        { name: "Classic Chicken Burger", price: 199, veg: false, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veggie Burger", price: 149, veg: true, image: "https://images.unsplash.com/photo-1550317138-10000687a72b?auto=format&fit=crop&q=80&w=400" },
+        { name: "Cheese Burger", price: 179, veg: false, image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&q=80&w=400" },
+        { name: "French Fries", price: 99, veg: true, image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=400" },
+        { name: "Cold Coffee", price: 129, veg: true, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Mumbai Darbar
+    11: [
+        { name: "Chicken Biryani", price: 279, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Mutton Korma", price: 349, veg: false, image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=400" },
+        { name: "Butter Chicken", price: 299, veg: false, image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=400" },
+        { name: "Garlic Naan", price: 59, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" },
+        { name: "Seekh Kebab", price: 249, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Leopold Cafe
+    12: [
+        { name: "Chicken Schnitzel", price: 349, veg: false, image: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veg Pasta", price: 249, veg: true, image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&q=80&w=400" },
+        { name: "Caesar Salad", price: 229, veg: true, image: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken Wings", price: 269, veg: false, image: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&q=80&w=400" },
+        { name: "Beer Batter Fish", price: 399, veg: false, image: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Shree Thaker Bhojanalay
+    13: [
+        { name: "Gujarati Thali", price: 349, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Dal Dhokli", price: 199, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" },
+        { name: "Undhiyu", price: 229, veg: true, image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&q=80&w=400" },
+        { name: "Rotli", price: 29, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" },
+        { name: "Shrikhand", price: 99, veg: true, image: "https://images.unsplash.com/photo-1605197161470-5d2b96d55b3e?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Bademiya
+    14: [
+        { name: "Chicken Roll", price: 199, veg: false, image: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Seekh Kebab", price: 249, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" },
+        { name: "Mutton Roll", price: 299, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Paneer Tikka Roll", price: 179, veg: true, image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&q=80&w=400" },
+        { name: "Butter Naan", price: 49, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Cafe Madras
+    15: [
+        { name: "Masala Dosa", price: 129, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Idli Vada", price: 89, veg: true, image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=80&w=400" },
+        { name: "Rava Dosa", price: 119, veg: true, image: "https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&q=80&w=400" },
+        { name: "Filter Coffee", price: 39, veg: true, image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&q=80&w=400" },
+        { name: "Upma", price: 79, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Royal Treat
+    16: [
+        { name: "North Indian Thali", price: 299, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Paneer Butter Masala", price: 249, veg: true, image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&q=80&w=400" },
+        { name: "Dal Makhani", price: 199, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" },
+        { name: "Butter Naan", price: 49, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" },
+        { name: "Gulab Jamun", price: 99, veg: true, image: "https://images.unsplash.com/photo-1605197161470-5d2b96d55b3e?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Delhi Chaat Corner
+    17: [
+        { name: "Pani Puri", price: 89, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Bhel Puri", price: 79, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" },
+        { name: "Aloo Tikki", price: 99, veg: true, image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&q=80&w=400" },
+        { name: "Dahi Bhalla", price: 89, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" },
+        { name: "Samosa", price: 49, veg: true, image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Karim's
+    18: [
+        { name: "Mutton Korma", price: 349, veg: false, image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken Biryani", price: 299, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Seekh Kebab", price: 249, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" },
+        { name: "Butter Naan", price: 49, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" },
+        { name: "Mutton Burrah", price: 399, veg: false, image: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Saravana Bhavan
+    19: [
+        { name: "Masala Dosa", price: 139, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Idli Vada", price: 89, veg: true, image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=80&w=400" },
+        { name: "Rava Dosa", price: 129, veg: true, image: "https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&q=80&w=400" },
+        { name: "Filter Coffee", price: 39, veg: true, image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&q=80&w=400" },
+        { name: "Pongal", price: 99, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // KFC
+    20: [
+        { name: "Fried Chicken Bucket", price: 499, veg: false, image: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken Zinger Burger", price: 199, veg: false, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=400" },
+        { name: "Popcorn Chicken", price: 149, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" },
+        { name: "French Fries", price: 99, veg: true, image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=400" },
+        { name: "Pepsi", price: 59, veg: true, image: "https://images.unsplash.com/photo-1629203849820-fdd70d49c38e?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Haldiram's
+    21: [
+        { name: "Raj Kachori", price: 99, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chole Bhature", price: 149, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" },
+        { name: "Samosa", price: 49, veg: true, image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&q=80&w=400" },
+        { name: "Gulab Jamun", price: 89, veg: true, image: "https://images.unsplash.com/photo-1605197161470-5d2b96d55b3e?auto=format&fit=crop&q=80&w=400" },
+        { name: "Paneer Tikka", price: 229, veg: true, image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Paradise Biryani
+    22: [
+        { name: "Hyderabadi Chicken Biryani", price: 299, veg: false, image: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Mutton Biryani", price: 399, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veg Biryani", price: 229, veg: true, image: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken 65", price: 219, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" },
+        { name: "Raita", price: 49, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Bawarchi
+    23: [
+        { name: "Chicken Biryani", price: 279, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Mutton Biryani", price: 379, veg: false, image: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Andhra Chicken Curry", price: 249, veg: false, image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veg Fried Rice", price: 189, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken 65", price: 209, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Chutneys
+    24: [
+        { name: "Masala Dosa", price: 129, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Idli Vada", price: 89, veg: true, image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=80&w=400" },
+        { name: "Rava Dosa", price: 119, veg: true, image: "https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&q=80&w=400" },
+        { name: "Filter Coffee", price: 39, veg: true, image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&q=80&w=400" },
+        { name: "Pesarattu", price: 109, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Vaishali
+    25: [
+        { name: "Masala Dosa", price: 109, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Idli Vada", price: 79, veg: true, image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=80&w=400" },
+        { name: "Rava Dosa", price: 99, veg: true, image: "https://images.unsplash.com/photo-1567337710282-00832b415979?auto=format&fit=crop&q=80&w=400" },
+        { name: "Filter Coffee", price: 29, veg: true, image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&q=80&w=400" },
+        { name: "Upma", price: 69, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // George Restaurant
+    26: [
+        { name: "Chicken Burger", price: 199, veg: false, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veg Burger", price: 149, veg: true, image: "https://images.unsplash.com/photo-1550317138-10000687a72b?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken Sandwich", price: 179, veg: false, image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&q=80&w=400" },
+        { name: "French Fries", price: 99, veg: true, image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=400" },
+        { name: "Cold Coffee", price: 129, veg: true, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Shabree
+    27: [
+        { name: "Chicken Biryani", price: 269, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Mutton Korma", price: 339, veg: false, image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=400" },
+        { name: "Butter Chicken", price: 289, veg: false, image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=400" },
+        { name: "Garlic Naan", price: 49, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" },
+        { name: "Seekh Kebab", price: 239, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Murugan Idli Shop
+    28: [
+        { name: "Idli", price: 49, veg: true, image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=80&w=400" },
+        { name: "Masala Dosa", price: 109, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Vada", price: 59, veg: true, image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=80&w=400" },
+        { name: "Filter Coffee", price: 29, veg: true, image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&q=80&w=400" },
+        { name: "Pongal", price: 89, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Anjappar
+    29: [
+        { name: "Chettinad Chicken", price: 299, veg: false, image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=400" },
+        { name: "Mutton Biryani", price: 349, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Fish Fry", price: 249, veg: false, image: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veg Meals", price: 199, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken 65", price: 219, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Ponnusamy Hotel
+    30: [
+        { name: "Chicken Biryani", price: 279, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Mutton Biryani", price: 379, veg: false, image: "https://images.unsplash.com/photo-1633945274405-b6c8069047b0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Andhra Chicken Curry", price: 249, veg: false, image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veg Fried Rice", price: 189, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken 65", price: 209, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Peter Cat
+    31: [
+        { name: "Chello Kebab", price: 349, veg: false, image: "https://images.unsplash.com/photo-1610057099443-fde8c4d50f91?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken Stroganoff", price: 399, veg: false, image: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veg Pasta", price: 249, veg: true, image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&q=80&w=400" },
+        { name: "Caesar Salad", price: 229, veg: true, image: "https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken Wings", price: 269, veg: false, image: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Kusum Snacks
+    32: [
+        { name: "Pani Puri", price: 79, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Bhel Puri", price: 69, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" },
+        { name: "Aloo Tikki", price: 89, veg: true, image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&q=80&w=400" },
+        { name: "Samosa", price: 39, veg: true, image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&q=80&w=400" },
+        { name: "Jalebi", price: 69, veg: true, image: "https://images.unsplash.com/photo-1605197161470-5d2b96d55b3e?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Oh! Calcutta
+    33: [
+        { name: "Bengali Fish Curry", price: 349, veg: false, image: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&q=80&w=400" },
+        { name: "Kosha Mangsho", price: 399, veg: false, image: "https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken Biryani", price: 299, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veg Thali", price: 249, veg: true, image: "https://images.unsplash.com/photo-1630383249896-424e482df921?auto=format&fit=crop&q=80&w=400" },
+        { name: "Mishti Doi", price: 89, veg: true, image: "https://images.unsplash.com/photo-1605197161470-5d2b96d55b3e?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Dessert Delight
+    34: [
+        { name: "Chocolate Cake", price: 179, veg: true, image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&q=80&w=400" },
+        { name: "Ice Cream Sundae", price: 129, veg: true, image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&q=80&w=400" },
+        { name: "Gulab Jamun", price: 89, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" },
+        { name: "Rasgulla", price: 79, veg: true, image: "https://images.unsplash.com/photo-1605197161470-5d2b96d55b3e?auto=format&fit=crop&q=80&w=400" },
+        { name: "Fruit Tart", price: 159, veg: true, image: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Pizza Corner
+    35: [
+        { name: "Margherita Pizza", price: 179, veg: true, image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?auto=format&fit=crop&q=80&w=400" },
+        { name: "Pepperoni Pizza", price: 319, veg: false, image: "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&q=80&w=400" },
+        { name: "Garlic Breadsticks", price: 119, veg: true, image: "https://images.unsplash.com/photo-1619535860434-ba1d8fa12536?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veggie Supreme Pizza", price: 279, veg: true, image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&q=80&w=400" },
+        { name: "Chicken Wings", price: 229, veg: false, image: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&q=80&w=400" }
+    ],
+    // Burger Hub
+    36: [
+        { name: "Classic Chicken Burger", price: 189, veg: false, image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=400" },
+        { name: "Veggie Burger", price: 139, veg: true, image: "https://images.unsplash.com/photo-1550317138-10000687a72b?auto=format&fit=crop&q=80&w=400" },
+        { name: "Cheese Burger", price: 169, veg: false, image: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?auto=format&fit=crop&q=80&w=400" },
+        { name: "French Fries", price: 89, veg: true, image: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=400" },
+        { name: "Cold Coffee", price: 119, veg: true, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&q=80&w=400" }
     ]
 };
+
+// Fallback menu if restaurant doesn't have a specific menu
+const defaultMenu = [
+    { name: "Chicken Biryani", price: 299, veg: false, image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&q=80&w=400" },
+    { name: "Paneer Butter Masala", price: 249, veg: true, image: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?auto=format&fit=crop&q=80&w=400" },
+    { name: "Veg Fried Rice", price: 199, veg: true, image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&q=80&w=400" },
+    { name: "Butter Naan", price: 49, veg: true, image: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&q=80&w=400" },
+    { name: "Gulab Jamun", price: 99, veg: true, image: "https://images.unsplash.com/photo-1605197161470-5d2b96d55b3e?auto=format&fit=crop&q=80&w=400" }
+];
 
 window.openRestaurantModal = function (resId) {
     const res = restaurants.find(r => r.id === resId);
@@ -370,7 +660,8 @@ window.openRestaurantModal = function (resId) {
     if (nameEl) nameEl.textContent = res.name;
     if (metaEl) metaEl.textContent = `⭐ ${res.rating} · ${res.deliveryTime} · ${res.cuisines}`;
 
-    const menu = foodMenus.default;
+    // Get the specific menu for this restaurant, or fallback
+    const menu = foodMenus[resId] || defaultMenu;
     if (listEl) {
         listEl.innerHTML = menu.map((food, idx) => `
             <div class="food-item">
@@ -643,8 +934,132 @@ function setupCategoryFilters() {
 }
 
 /* ==========================================================
-   AUTH VALIDATION (errors clear on close, logout on hover)
+   AUTH VALIDATION (login + logout toasts)
    ========================================================== */
+// function setupAuthValidation() {
+//     const authForm = document.getElementById('authForm');
+//     if (!authForm) return;
+
+//     const userName = document.getElementById('userName');
+//     const userMobile = document.getElementById('userMobile');
+//     const nameError = document.getElementById('nameError');
+//     const mobileError = document.getElementById('mobileError');
+//     const authModal = document.getElementById('authModal');
+//     const closeModal = document.getElementById('closeModal');
+
+//     const clearErr = (input, errEl) => {
+//         if (input) input.style.borderColor = '';
+//         if (errEl) errEl.textContent = '';
+//     };
+//     const setErr = (input, errEl, msg) => {
+//         if (input) input.style.borderColor = '#e74c3c';
+//         if (errEl) errEl.textContent = msg;
+//     };
+
+//     function clearAllAuthErrors() {
+//         clearErr(userName, nameError);
+//         clearErr(userMobile, mobileError);
+//     }
+
+//     function closeAuthModal() {
+//         if (authModal) authModal.style.display = 'none';
+//         clearAllAuthErrors();
+//         authForm.reset();
+//     }
+
+//     if (userName) {
+//         userName.addEventListener('input', () => {
+//             const val = userName.value.trim();
+//             if (!val) { clearErr(userName, nameError); return; }
+//             if (!/^[A-Za-z\s.'-]+$/.test(val)) setErr(userName, nameError, 'Name can only contain letters');
+//             else if (val.length > 50) setErr(userName, nameError, 'Name cannot exceed 50 characters');
+//             else clearErr(userName, nameError);
+//         });
+//     }
+//     if (userMobile) {
+//         userMobile.addEventListener('input', () => {
+//             userMobile.value = userMobile.value.replace(/\D/g, '').slice(0, 10);
+//             const val = userMobile.value;
+//             if (!val) { clearErr(userMobile, mobileError); return; }
+//             if (val.length !== 10) setErr(userMobile, mobileError, 'Mobile number must be 10 digits');
+//             else clearErr(userMobile, mobileError);
+//         });
+//     }
+
+//     authForm.addEventListener('submit', (e) => {
+//         e.preventDefault();
+//         const nameVal = userName?.value.trim() || '';
+//         const mobileVal = userMobile?.value.trim() || '';
+//         let valid = true;
+
+//         if (!nameVal) {
+//             setErr(userName, nameError, 'Name is required');
+//             valid = false;
+//         } else if (!/^[A-Za-z\s.'-]+$/.test(nameVal)) {
+//             setErr(userName, nameError, 'Name can only contain letters');
+//             valid = false;
+//         } else if (nameVal.length > 50) {
+//             setErr(userName, nameError, 'Name cannot exceed 50 characters');
+//             valid = false;
+//         } else {
+//             clearErr(userName, nameError);
+//         }
+
+//         if (!mobileVal) {
+//             setErr(userMobile, mobileError, 'Mobile number is required');
+//             valid = false;
+//         } else if (!/^\d{10}$/.test(mobileVal)) {
+//             setErr(userMobile, mobileError, 'Mobile number must be 10 digits');
+//             valid = false;
+//         } else {
+//             clearErr(userMobile, mobileError);
+//         }
+
+//         if (!valid) return;
+
+//         const userObj = { name: nameVal, mobile: mobileVal };
+//         localStorage.setItem('bite-user', JSON.stringify(userObj));
+
+//         closeAuthModal();
+//         showToast(`Welcome, ${nameVal}! Login successful.`, 'success');
+//         updateAuthUI();
+//         window.location.href = 'index.html';
+//     });
+
+//     const logoutBtn = document.getElementById('logoutBtn');
+//     const signInLink = document.getElementById('signInLink');
+
+//     if (logoutBtn) {
+//         logoutBtn.addEventListener('click', (e) => {
+//             e.preventDefault();
+//             const currentUser = JSON.parse(localStorage.getItem('bite-user'));
+//             localStorage.removeItem('bite-user');
+//             const navLinks = document.querySelector('.nav-links');
+//             if (navLinks) navLinks.classList.remove('mobile-open');
+//             updateAuthUI();
+//             showToast(`Goodbye${currentUser ? ', ' + currentUser.name : ''}! Logged out successfully.`, 'default');
+//             window.location.href = 'index.html';
+//         });
+//     }
+
+//     if (signInLink) {
+//         signInLink.addEventListener('click', (e) => {
+//             e.preventDefault();
+//             const currentUser = JSON.parse(localStorage.getItem('bite-user'));
+//             if (!currentUser) {
+//                 if (authModal) authModal.style.display = 'flex';
+//             }
+//         });
+//     }
+
+//     if (closeModal) closeModal.addEventListener('click', closeAuthModal);
+//     if (authModal) {
+//         authModal.addEventListener('click', (e) => {
+//             if (e.target === authModal) closeAuthModal();
+//         });
+//     }
+// }
+
 function setupAuthValidation() {
     const authForm = document.getElementById('authForm');
     if (!authForm) return;
@@ -730,25 +1145,32 @@ function setupAuthValidation() {
         localStorage.setItem('bite-user', JSON.stringify(userObj));
 
         closeAuthModal();
-        showToast(`Welcome, ${nameVal}! Login successful.`, 'success');
         updateAuthUI();
-        window.location.href = 'index.html';
+        showToast(`Welcome, ${nameVal}! Login successful.`, 'success');
+
+        // Delay redirect so the success toast is visible before navigation
+        setTimeout(() => {
+            window.location.href = 'index.html';
+        }, 1400);
     });
 
     const logoutBtn = document.getElementById('logoutBtn');
-    const authContainer = document.getElementById('authContainer');
-    const authDropdown = document.getElementById('authDropdown');
     const signInLink = document.getElementById('signInLink');
 
     if (logoutBtn) {
         logoutBtn.addEventListener('click', (e) => {
             e.preventDefault();
+            const currentUser = JSON.parse(localStorage.getItem('bite-user'));
             localStorage.removeItem('bite-user');
             const navLinks = document.querySelector('.nav-links');
             if (navLinks) navLinks.classList.remove('mobile-open');
             updateAuthUI();
-            showToast('Logged out successfully.', 'default');
-            window.location.href = 'index.html';
+            showToast(`Goodbye${currentUser ? ', ' + currentUser.name : ''}! Logged out successfully.`, 'default');
+
+            // Delay redirect so the logout toast is visible before navigation
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 1400);
         });
     }
 
