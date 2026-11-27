@@ -868,18 +868,50 @@ function renderCart() {
     }
 }
 
+/* ==========================================================
+   CHECKOUT — requires login
+   ========================================================== */
 window.checkout = function () {
     if (cart.length === 0) return;
+
+    // 🔒 Gate: user must be logged in
+    const currentUser = JSON.parse(localStorage.getItem('bite-user'));
+    if (!currentUser) {
+        // Remember that the user wanted to checkout after login
+        sessionStorage.setItem('bite-pending-checkout', '1');
+
+        // Close the cart drawer, then open the login modal
+        const cartDrawerOverlay = document.getElementById('cartDrawerOverlay');
+        if (cartDrawerOverlay) cartDrawerOverlay.style.display = 'none';
+
+        const authModal = document.getElementById('authModal');
+        if (authModal) {
+            authModal.style.display = 'flex';
+            showToast('Please login to continue with checkout.', 'default');
+        }
+        return;
+    }
+
+    // ✅ Logged in → proceed with checkout
+    performCheckout();
+};
+
+/* Actual checkout logic (runs only after login) */
+function performCheckout() {
+    if (cart.length === 0) return;
+
     const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const modal = document.getElementById('orderSuccessModal');
     const totalEl = document.getElementById('orderSuccessTotal');
     if (totalEl) totalEl.textContent = `Total: ₹${total}`;
     if (modal) modal.style.display = 'flex';
+
     cart = [];
     saveAndRenderCart();
+
     const cartDrawerOverlay = document.getElementById('cartDrawerOverlay');
     if (cartDrawerOverlay) cartDrawerOverlay.style.display = 'none';
-};
+}
 
 function setupOrderSuccessModal() {
     const modal = document.getElementById('orderSuccessModal');
@@ -1069,11 +1101,28 @@ function setupAuthValidation() {
         updateAuthUI();
         showToast(`Welcome, ${nameVal}! Login successful.`, 'success');
 
-        // Delay redirect so the success toast is visible before navigation
+        // 🔁 If the user was trying to checkout, resume checkout on this page
+        const pendingCheckout = sessionStorage.getItem('bite-pending-checkout');
+        if (pendingCheckout === '1') {
+            sessionStorage.removeItem('bite-pending-checkout');
+            setTimeout(() => {
+                performCheckout();
+            }, 800);
+            return;
+        }
+
+        // Otherwise, do the normal redirect
         setTimeout(() => {
             window.location.href = 'index.html';
         }, 1400);
     });
+
+    // Clean up pending-checkout flag when the user cancels login
+    const originalCloseAuthModal = closeAuthModal;
+    closeAuthModal = function () {
+        sessionStorage.removeItem('bite-pending-checkout');
+        originalCloseAuthModal();
+    };
 
     const logoutBtn = document.getElementById('logoutBtn');
     const signInLink = document.getElementById('signInLink');
@@ -1105,10 +1154,15 @@ function setupAuthValidation() {
         });
     }
 
-    if (closeModal) closeModal.addEventListener('click', closeAuthModal);
+    function closeAuthModalAndClearPending() {
+        sessionStorage.removeItem('bite-pending-checkout');
+        closeAuthModal();
+    }
+
+    if (closeModal) closeModal.addEventListener('click', closeAuthModalAndClearPending);
     if (authModal) {
         authModal.addEventListener('click', (e) => {
-            if (e.target === authModal) closeAuthModal();
+            if (e.target === authModal) closeAuthModalAndClearPending();
         });
     }
 }
