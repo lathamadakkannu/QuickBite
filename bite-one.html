@@ -3,25 +3,205 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuickBite One | QuickBite</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+    <title>QuickBite One | Free delivery membership</title>
+    <meta name="description" content="QuickBite One is a membership with free delivery on eligible restaurants, member-only discounts and priority support.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .one-hero { background: linear-gradient(135deg, #282c3f 0%, #3d4152 100%); color: #fff; padding: 80px 0; }
+        .one-hero-inner { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center; }
+        .one-hero h1 { font-size: 48px; font-weight: 800; line-height: 1.1; margin-bottom: 18px; }
+        .one-hero h1 span { color: var(--primary-color); }
+        .one-hero p.lead { font-size: 18px; opacity: 0.88; line-height: 1.7; max-width: 520px; margin-bottom: 28px; }
+        .hero-points { display: flex; flex-direction: column; gap: 10px; }
+        .hero-points li { display: flex; gap: 10px; align-items: center; font-size: 15px; font-weight: 500; }
+        .hero-points i { color: var(--primary-color); font-size: 20px; }
+
+        .plan-box { background: #fff; color: var(--text-main); border-radius: 20px; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .plan-box h2 { font-size: 20px; font-weight: 800; color: var(--secondary-color); margin-bottom: 4px; }
+        .plan-box .plan-sub { font-size: 14px; color: var(--text-muted); margin-bottom: 18px; }
+        .plan-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; border: 0; padding: 0; min-width: 0; }
+        .plan-option { position: relative; display: block; cursor: pointer; }
+        .plan-option input { position: absolute; opacity: 0; inset: 0; }
+        .plan-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border: 2px solid #e4e4e7; border-radius: 14px; transition: var(--transition); }
+        .plan-card .name { font-size: 16px; font-weight: 700; color: var(--secondary-color); }
+        .plan-card .note { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+        .plan-card .price { text-align: right; font-size: 22px; font-weight: 800; color: var(--secondary-color); line-height: 1.1; }
+        .plan-card .price small { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); }
+        .plan-option input:checked + .plan-card { border-color: var(--primary-color); background: #fff7ef; }
+        .plan-option input:focus-visible + .plan-card { outline: 3px solid var(--primary-color); outline-offset: 2px; }
+        .plan-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 6px; background: var(--primary-color); color: #fff; font-size: 11px; font-weight: 700; vertical-align: middle; }
+        .plan-box .btn { width: 100%; }
+        .plan-fine { margin-top: 12px; font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.5; }
+
+        .benefit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .benefit { padding: 28px; border-radius: 16px; background: var(--bg-offset); }
+        .benefit i { font-size: 32px; color: var(--primary-color); display: block; margin-bottom: 14px; }
+        .benefit h3 { font-size: 18px; font-weight: 700; color: var(--secondary-color); margin-bottom: 8px; }
+        .benefit p { font-size: 14px; color: var(--text-muted); line-height: 1.65; }
+
+        .join-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; counter-reset: step; }
+        .join-step { padding: 28px; border-radius: 16px; background: var(--white); border: 1px solid #ececef; }
+        .join-step::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 16px; border-radius: 50%; background: var(--primary-color); color: #fff; font-weight: 800; font-size: 15px; }
+        .join-step h3 { font-size: 18px; font-weight: 700; color: var(--secondary-color); margin-bottom: 8px; }
+        .join-step p { font-size: 14px; color: var(--text-muted); line-height: 1.65; }
+
+        @media (max-width: 900px) {
+            .one-hero-inner { grid-template-columns: 1fr; gap: 36px; }
+            .benefit-grid, .join-steps { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .one-hero { padding: 48px 0; }
+            .one-hero h1 { font-size: 34px; }
+            .one-hero p.lead { font-size: 16px; }
+        }
+    </style>
 </head>
 <body data-page="bite-one">
     <div id="site-header"></div>
-    <main class="container offers-page">
-        <h1>QuickBite One</h1>
-        <p style="color: var(--text-muted); line-height: 1.7; max-width: 800px;">
-            QuickBite One is a membership program that offers unlimited free delivery on thousands of restaurants
-            and other benefits like priority support and exclusive discounts.
-        </p>
+
+    <main>
+        <section class="one-hero">
+            <div class="container one-hero-inner">
+                <div>
+                    <h1>QuickBite <span>One</span>.<br>Delivery that's on the house.</h1>
+                    <p class="lead">One membership for free delivery on eligible restaurants, member-only discounts and priority support. Cancel anytime.</p>
+                    <ul class="hero-points">
+                        <li><i class="ph-fill ph-check-circle"></i>Unlimited free delivery on thousands of restaurants</li>
+                        <li><i class="ph-fill ph-check-circle"></i>Extra discounts you won't find anywhere else</li>
+                        <li><i class="ph-fill ph-check-circle"></i>Faster help when you need it</li>
+                    </ul>
+                </div>
+
+                <div class="plan-box">
+                    <h2>Choose your plan</h2>
+                    <p class="plan-sub">Renews automatically. Cancel anytime from your account settings.</p>
+                    <fieldset class="plan-options">
+                        <legend class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Membership plan</legend>
+                        <label class="plan-option">
+                            <input type="radio" name="plan" value="yearly" checked>
+                            <span class="plan-card">
+                                <span><span class="name">Yearly<span class="plan-tag">Save 44%</span></span><span class="note" style="display:block;">Just ₹83 a month</span></span>
+                                <span class="price">₹999<small>per year</small></span>
+                            </span>
+                        </label>
+                        <label class="plan-option">
+                            <input type="radio" name="plan" value="monthly">
+                            <span class="plan-card">
+                                <span><span class="name">Monthly</span><span class="note" style="display:block;">Flexible, no commitment</span></span>
+                                <span class="price">₹149<small>per month</small></span>
+                            </span>
+                        </label>
+                    </fieldset>
+                    <button type="button" class="btn btn-primary" id="joinBtn">Join QuickBite One</button>
+                    <p class="plan-fine">Free delivery applies to eligible restaurants and orders. Terms apply.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="cp-section">
+            <div class="container">
+                <div class="cp-head">
+                    <h2>Everything included</h2>
+                    <p>Membership perks that add up with every order.</p>
+                </div>
+                <div class="benefit-grid">
+                    <div class="benefit"><i class="ph ph-moped"></i><h3>Free delivery</h3><p>No delivery fee on eligible restaurants, as often as you like.</p></div>
+                    <div class="benefit"><i class="ph ph-percent"></i><h3>Member discounts</h3><p>Extra savings on top of regular offers and coupons at partner restaurants.</p></div>
+                    <div class="benefit"><i class="ph ph-headset"></i><h3>Priority support</h3><p>Members get faster responses when an order needs attention.</p></div>
+                    <div class="benefit"><i class="ph ph-ticket"></i><h3>Exclusive offers</h3><p>Deals and coupon codes reserved for QuickBite One members.</p></div>
+                    <div class="benefit"><i class="ph ph-clock-countdown"></i><h3>Early access</h3><p>Be first to try new features, restaurants and seasonal specials in your city.</p></div>
+                    <div class="benefit"><i class="ph ph-hand-waving"></i><h3>Cancel anytime</h3><p>No lock-in. Turn off renewal from your account settings whenever you like.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cp-section">
+            <div class="container">
+                <div class="cp-head">
+                    <h2>How to join</h2>
+                    <p>You can be a member in under a minute.</p>
+                </div>
+                <div class="join-steps">
+                    <div class="join-step"><h3>Pick a plan</h3><p>Choose monthly or yearly. The yearly plan costs less per month.</p></div>
+                    <div class="join-step"><h3>Sign in</h3><p>Use your name and phone number. If you're already signed in, you can skip this.</p></div>
+                    <div class="join-step"><h3>Order as usual</h3><p>Eligible restaurants show free delivery automatically at checkout.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cp-section">
+            <div class="container">
+                <div class="cp-head"><h2>Questions about QuickBite One</h2></div>
+                <div class="cp-faq">
+                    <details><summary>What is QuickBite One?</summary><p>QuickBite One is a membership program that offers unlimited free delivery on thousands of restaurants, plus priority support and exclusive discounts.</p></details>
+                    <details><summary>Does free delivery apply to every restaurant?</summary><p>It applies to eligible restaurants and orders. Terms may vary by city and partner, so check the details at checkout.</p></details>
+                    <details><summary>How do I cancel?</summary><p>QuickBite One auto-renews monthly or yearly. You can cancel anytime from your account settings.</p></details>
+                    <details><summary>Can I get a refund?</summary><p>Refunds follow our standard refund policy. Visit <a href="help.html" style="color: var(--primary-color); font-weight: 600;">Help &amp; Support</a> for the details.</p></details>
+                    <details><summary>Can I use coupons with my membership?</summary><p>Yes. You can still apply regular coupons and bank offers. See the <a href="offers.html" style="color: var(--primary-color); font-weight: 600;">Offers page</a> for what's available.</p></details>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            <section class="cta-band">
+                <div>
+                    <h2>Ready to stop paying for delivery?</h2>
+                    <p>Join QuickBite One and see the savings on your very next order.</p>
+                </div>
+                <div class="cta-actions">
+                    <a href="#top" class="btn btn-primary" id="ctaJoin">Choose a plan</a>
+                    <a href="index.html" class="btn btn-outline">Browse restaurants</a>
+                </div>
+            </section>
+        </div>
     </main>
+
     <div id="site-footer"></div>
     <div id="site-modals"></div>
     <script src="script.js"></script>
+    <script>
+        (function () {
+            const PLANS = {
+                yearly:  { label: 'yearly', name: 'Yearly' },
+                monthly: { label: 'monthly', name: 'Monthly' }
+            };
+            const selectedPlan = () => document.querySelector('input[name="plan"]:checked').value;
+
+            // Join flow
+            const joinBtn = document.getElementById('joinBtn');
+            function readMembership() { try { return JSON.parse(localStorage.getItem('bite-one')); } catch (e) { return null; } }
+            function reflectMembership() {
+                const m = readMembership();
+                if (!m || !PLANS[m.plan]) return;
+                const radio = document.querySelector(`input[name="plan"][value="${m.plan}"]`);
+                if (radio) radio.checked = true;
+                joinBtn.textContent = `You're a member (${PLANS[m.plan].name})`;
+                joinBtn.disabled = true;
+            }
+            joinBtn.addEventListener('click', () => {
+                let user = null;
+                try { user = JSON.parse(localStorage.getItem('bite-user')); } catch (e) {}
+                if (!user) {
+                    showToast('Sign in first, then choose Join again.', 'info', { title: 'Sign in to join' });
+                    openAuthModal();
+                    return;
+                }
+                const plan = selectedPlan();
+                localStorage.setItem('bite-one', JSON.stringify({ plan, since: new Date().toISOString() }));
+                reflectMembership();
+                showToast(`Your ${PLANS[plan].label} plan is active. Free delivery starts on your next order.`, 'success', { title: 'Welcome to QuickBite One' });
+            });
+            document.getElementById('ctaJoin').addEventListener('click', e => {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            reflectMembership();
+        })();
+    </script>
 </body>
 </html>

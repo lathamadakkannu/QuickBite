@@ -113,24 +113,45 @@ const footerHTML = `
 
 const modalsHTML = `
 <!-- Login Modal -->
-<div class="modal-overlay" id="authModal">
-    <div class="modal-content">
-        <div class="modal-close" id="closeModal"><i class="ph ph-x"></i></div>
-        <h2 class="modal-title">Login</h2>
-        <form id="authForm" novalidate>
-            <div class="form-group">
-                <input type="text" id="userName" placeholder="Full Name" maxlength="50" required>
-                <div class="form-error" id="nameError"></div>
-            </div>
-            <div class="form-group">
-                <input type="tel" id="userMobile" placeholder="Phone Number" maxlength="10" required>
-                <div class="form-error" id="mobileError"></div>
-            </div>
-            <button type="submit" class="auth-btn">LOGIN</button>
-        </form>
-        <p style="margin-top: 20px; font-size: 14px; color: var(--text-muted);">
-            By clicking on Login, I accept the Terms & Conditions & Privacy Policy
-        </p>
+<div class="auth-overlay" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card">
+        <aside class="auth-aside">
+            <div class="auth-brand"><i class="ph-fill ph-bowl-food"></i><span>QuickBite</span></div>
+            <h3 class="auth-aside-title">Good food, on its way in minutes.</h3>
+            <ul class="auth-perks">
+                <li><i class="ph ph-moped"></i><div><strong>Live order tracking</strong><span>See where your delivery partner is.</span></div></li>
+                <li><i class="ph ph-ticket"></i><div><strong>Coupons at checkout</strong><span>Your offers are ready when you are.</span></div></li>
+                <li><i class="ph ph-receipt"></i><div><strong>Order history</strong><span>Find past orders and invoices fast.</span></div></li>
+            </ul>
+            <i class="ph-fill ph-bowl-food auth-aside-art" aria-hidden="true"></i>
+        </aside>
+        <div class="auth-main">
+            <button type="button" class="auth-close" id="closeModal" aria-label="Close sign in"><i class="ph ph-x"></i></button>
+            <h2 class="auth-title" id="authTitle">Sign in to QuickBite</h2>
+            <p class="auth-sub">Enter your name and phone number to continue.</p>
+            <form id="authForm" novalidate>
+                <div class="form-group field">
+                    <label for="userName">Full name</label>
+                    <div class="input-wrap">
+                        <i class="ph ph-user input-icon"></i>
+                        <input type="text" id="userName" placeholder="e.g. Priya Sharma" maxlength="50" required autocomplete="name">
+                    </div>
+                    <div class="form-error" id="nameError" role="alert"></div>
+                </div>
+                <div class="form-group field">
+                    <label for="userMobile">Phone number</label>
+                    <div class="input-wrap has-prefix">
+                        <span class="input-prefix">+91</span>
+                        <input type="tel" id="userMobile" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" required autocomplete="tel-national">
+                    </div>
+                    <div class="form-error" id="mobileError" role="alert"></div>
+                </div>
+                <button type="submit" class="auth-btn">Continue</button>
+            </form>
+            <p class="terms-text">
+                By continuing, you accept our <a href="help.html">Terms &amp; Conditions</a> and <a href="help.html">Privacy Policy</a>.
+            </p>
+        </div>
     </div>
 </div>
 
@@ -181,8 +202,6 @@ const modalsHTML = `
 
 /* ==========================================================
    DEFAULT FALLBACK IMAGE (inline SVG — always loads, no network)
-   Used for Raita, Rasgulla, Butter Naan, Gulab Jamun and any
-   other broken/missing food image.
    ========================================================== */
 const DEFAULT_FOOD_IMAGE =
     'data:image/svg+xml;utf8,' + encodeURIComponent(`
@@ -314,8 +333,6 @@ function init() {
 
 /* ==========================================================
    GLOBAL IMAGE ERROR FALLBACK
-   Catches any broken/empty <img> (including dynamically injected)
-   and swaps it with DEFAULT_FOOD_IMAGE.
    ========================================================== */
 function installImageFallback() {
     document.addEventListener(
@@ -327,7 +344,7 @@ function installImageFallback() {
                 el.alt = el.alt || 'QuickBite';
             }
         },
-        true // capture phase — image errors don't bubble
+        true
     );
 }
 
@@ -388,6 +405,8 @@ function renderRestaurants() {
         </div>
     `).join('');
 }
+
+
 
 /* ==========================================================
    6. RESTAURANT MENUS — SEPARATE MENU PER RESTAURANT
@@ -737,7 +756,7 @@ window.addFoodToCart = function (resId, idx, foodName, price, image) {
         quantity: 1
     });
     saveAndRenderCart();
-    showToast(`${foodName} added to cart!`);
+    showToast(foodName, 'success', { title: 'Added to cart', action: { label: 'View cart', onClick: openCartDrawer } });
 };
 
 function setupRestaurantModal() {
@@ -765,7 +784,7 @@ window.addToCart = function (resId) {
         quantity: 1
     });
     saveAndRenderCart();
-    showToast(`${restaurant.name} added to cart!`);
+    showToast(restaurant.name, 'success', { title: 'Added to cart', action: { label: 'View cart', onClick: openCartDrawer } });
 };
 
 window.updateQuantity = function (index, change) {
@@ -884,11 +903,8 @@ window.checkout = function () {
         const cartDrawerOverlay = document.getElementById('cartDrawerOverlay');
         if (cartDrawerOverlay) cartDrawerOverlay.style.display = 'none';
 
-        const authModal = document.getElementById('authModal');
-        if (authModal) {
-            authModal.style.display = 'flex';
-            showToast('Please login to continue with checkout.', 'default');
-        }
+        openAuthModal();
+        showToast('Your cart is saved. Sign in to place your order.', 'info', { title: 'Sign in to check out' });
         return;
     }
 
@@ -921,45 +937,121 @@ function setupOrderSuccessModal() {
     modal.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
 }
 
-function showToast(message, type = 'default') {
-    const existing = document.querySelector('.bite-toast');
-    if (existing) existing.remove();
+/* ==========================================================
+   NOTIFICATIONS (TOASTS)
+   showToast(message, type, { title, action: { label, onClick }, duration })
+   type: 'success' | 'error' | 'warning' | 'info' ('default' = info)
+   ========================================================== */
+const TOAST_TYPES = {
+    success: { icon: 'ph-check-circle', role: 'status', duration: 4000 },
+    error:   { icon: 'ph-warning-circle', role: 'alert', duration: 6000 },
+    warning: { icon: 'ph-warning', role: 'alert', duration: 5000 },
+    info:    { icon: 'ph-info', role: 'status', duration: 4000 }
+};
+const MAX_VISIBLE_TOASTS = 3;
 
-    const isSuccess = type === 'success';
+function getToastStack() {
+    let stack = document.getElementById('toastStack');
+    if (!stack) {
+        stack = document.createElement('div');
+        stack.id = 'toastStack';
+        stack.className = 'toast-stack';
+        stack.setAttribute('aria-live', 'polite');
+        document.body.appendChild(stack);
+    }
+    return stack;
+}
+
+function dismissToast(toast) {
+    if (!toast || toast.dataset.leaving) return;
+    toast.dataset.leaving = '1';
+    clearTimeout(toast._timer);
+    toast.classList.remove('show');
+    toast.classList.add('leaving');
+    setTimeout(() => toast.remove(), 280);
+}
+
+function showToast(message, type = 'default', opts = {}) {
+    const key = TOAST_TYPES[type] ? type : 'info';
+    const cfg = TOAST_TYPES[key];
+    const duration = opts.duration || cfg.duration;
+    const stack = getToastStack();
+
+    // Replace an identical toast instead of stacking duplicates
+    stack.querySelectorAll('.bite-toast').forEach(t => {
+        if (t.dataset.sig === key + '|' + (opts.title || '') + '|' + message) dismissToast(t);
+    });
+    // Keep the stack short
+    const live = [...stack.querySelectorAll('.bite-toast:not(.leaving)')];
+    while (live.length >= MAX_VISIBLE_TOASTS) dismissToast(live.shift());
+
     const toast = document.createElement('div');
-    toast.className = 'bite-toast';
-    toast.innerHTML = `
-        <i class="ph-fill ${isSuccess ? 'ph-check-circle' : 'ph-info'}"></i>
-        <span>${message}</span>
-        <button class="bite-toast-close" aria-label="Close">&times;</button>
-    `;
-    toast.style.cssText = `
-        position: fixed; bottom: 24px; left: 50%;
-        transform: translateX(-50%) translateY(20px);
-        display: flex; align-items: center; gap: 10px;
-        background: ${isSuccess ? '#48c479' : 'var(--secondary-color)'};
-        color: #fff; padding: 14px 18px; border-radius: 10px;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.18);
-        z-index: 9999; font-size: 14px; font-weight: 500;
-        opacity: 0; transition: all 0.3s ease; max-width: 90vw;
-    `;
-    const closeBtn = toast.querySelector('.bite-toast-close');
-    closeBtn.style.cssText = `background: none; border: none; color: #fff; font-size: 18px; line-height: 1; cursor: pointer; opacity: 0.8;`;
-    closeBtn.addEventListener('click', () => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(-50%) translateY(20px)';
-        setTimeout(() => toast.remove(), 300);
-    });
-    document.body.appendChild(toast);
-    requestAnimationFrame(() => {
-        toast.style.opacity = '1';
-        toast.style.transform = 'translateX(-50%) translateY(0)';
-    });
-    setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(-50%) translateY(20px)';
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
+    toast.className = `bite-toast ${key}`;
+    toast.setAttribute('role', cfg.role);
+    toast.dataset.sig = key + '|' + (opts.title || '') + '|' + message;
+    toast.style.setProperty('--toast-duration', duration + 'ms');
+
+    const icon = document.createElement('span');
+    icon.className = 'bite-toast-icon';
+    icon.innerHTML = `<i class="ph-fill ${cfg.icon}"></i>`;
+
+    const body = document.createElement('div');
+    body.className = 'bite-toast-body';
+    if (opts.title) {
+        const t = document.createElement('p');
+        t.className = 'bite-toast-title';
+        t.textContent = opts.title;
+        body.appendChild(t);
+    }
+    const m = document.createElement('p');
+    m.className = opts.title ? 'bite-toast-msg' : 'bite-toast-title';
+    m.textContent = message;
+    body.appendChild(m);
+
+    if (opts.action && opts.action.label) {
+        const a = document.createElement('button');
+        a.type = 'button';
+        a.className = 'bite-toast-action';
+        a.textContent = opts.action.label;
+        a.addEventListener('click', () => {
+            dismissToast(toast);
+            if (typeof opts.action.onClick === 'function') opts.action.onClick();
+        });
+        body.appendChild(a);
+    }
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'bite-toast-close';
+    close.setAttribute('aria-label', 'Dismiss notification');
+    close.innerHTML = '<i class="ph ph-x"></i>';
+    close.addEventListener('click', () => dismissToast(toast));
+
+    const bar = document.createElement('span');
+    bar.className = 'bite-toast-progress';
+
+    toast.append(icon, body, close, bar);
+    stack.appendChild(toast);
+    requestAnimationFrame(() => requestAnimationFrame(() => toast.classList.add('show')));
+
+    // Auto-dismiss, paused while hovered or focused
+    let remaining = duration;
+    let startedAt = Date.now();
+    const arm = () => { startedAt = Date.now(); toast._timer = setTimeout(() => dismissToast(toast), remaining); };
+    const pause = () => { clearTimeout(toast._timer); remaining -= Date.now() - startedAt; toast.classList.add('paused'); };
+    const resume = () => { toast.classList.remove('paused'); arm(); };
+    toast.addEventListener('mouseenter', pause);
+    toast.addEventListener('mouseleave', resume);
+    toast.addEventListener('focusin', pause);
+    toast.addEventListener('focusout', resume);
+    arm();
+    return toast;
+}
+window.showToast = showToast;
+
+function openCartDrawer() {
+    const overlay = document.getElementById('cartDrawerOverlay');
+    if (overlay) overlay.style.display = 'block';
 }
 
 /* ==========================================================
@@ -988,6 +1080,7 @@ function setupLocationSelector() {
             renderRestaurants();
             const sec = document.getElementById('restaurantsSection');
             if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+            showToast(`Showing restaurants in ${location}.`, 'info');
         });
     });
 }
@@ -1011,8 +1104,51 @@ function setupCategoryFilters() {
 }
 
 /* ==========================================================
-   AUTH VALIDATION (login + logout with visible toasts)
+   FIELD STATE HELPERS (shared by login + all forms)
    ========================================================== */
+function setFieldInvalid(input, errEl, msg) {
+    if (input) { input.classList.add('is-invalid'); input.classList.remove('is-valid'); input.setAttribute('aria-invalid', 'true'); }
+    if (errEl) errEl.textContent = msg;
+}
+function setFieldValid(input, errEl) {
+    if (input) { input.classList.remove('is-invalid'); input.classList.add('is-valid'); input.removeAttribute('aria-invalid'); }
+    if (errEl) errEl.textContent = '';
+}
+function clearFieldState(input, errEl) {
+    if (input) { input.classList.remove('is-invalid', 'is-valid'); input.removeAttribute('aria-invalid'); }
+    if (errEl) errEl.textContent = '';
+}
+
+/* ==========================================================
+   LOGIN MODAL
+   ========================================================== */
+let authLastFocus = null;
+
+function openAuthModal() {
+    const modal = document.getElementById('authModal');
+    if (!modal) return;
+    authLastFocus = document.activeElement;
+    modal.classList.add('is-open');
+    document.body.classList.add('modal-open');
+    setTimeout(() => document.getElementById('userName')?.focus(), 60);
+}
+window.openAuthModal = openAuthModal;
+
+function closeAuthModal() {
+    const modal = document.getElementById('authModal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    document.body.classList.remove('modal-open');
+    sessionStorage.removeItem('bite-pending-checkout');
+    const form = document.getElementById('authForm');
+    if (form) {
+        form.reset();
+        clearFieldState(document.getElementById('userName'), document.getElementById('nameError'));
+        clearFieldState(document.getElementById('userMobile'), document.getElementById('mobileError'));
+    }
+    if (authLastFocus && typeof authLastFocus.focus === 'function') authLastFocus.focus();
+}
+
 function setupAuthValidation() {
     const authForm = document.getElementById('authForm');
     if (!authForm) return;
@@ -1024,105 +1160,63 @@ function setupAuthValidation() {
     const authModal = document.getElementById('authModal');
     const closeModal = document.getElementById('closeModal');
 
-    const clearErr = (input, errEl) => {
-        if (input) input.style.borderColor = '';
-        if (errEl) errEl.textContent = '';
+    const checkName = (val) => {
+        if (!val) return 'Enter your full name.';
+        if (!/^[A-Za-z\s.'-]+$/.test(val)) return 'Use letters only. Numbers and symbols aren\u2019t allowed.';
+        if (val.length < 2) return 'Name must be at least 2 characters.';
+        return '';
     };
-    const setErr = (input, errEl, msg) => {
-        if (input) input.style.borderColor = '#e74c3c';
-        if (errEl) errEl.textContent = msg;
+    const checkMobile = (val) => {
+        if (!val) return 'Enter your 10-digit mobile number.';
+        if (!/^\d{10}$/.test(val)) return `Mobile number needs 10 digits. You entered ${val.length}.`;
+        return '';
     };
 
-    function clearAllAuthErrors() {
-        clearErr(userName, nameError);
-        clearErr(userMobile, mobileError);
-    }
-
-    function closeAuthModal() {
-        if (authModal) authModal.style.display = 'none';
-        clearAllAuthErrors();
-        authForm.reset();
-    }
-
-    if (userName) {
-        userName.addEventListener('input', () => {
-            const val = userName.value.trim();
-            if (!val) { clearErr(userName, nameError); return; }
-            if (!/^[A-Za-z\s.'-]+$/.test(val)) setErr(userName, nameError, 'Name can only contain letters');
-            else if (val.length > 50) setErr(userName, nameError, 'Name cannot exceed 50 characters');
-            else clearErr(userName, nameError);
-        });
-    }
-    if (userMobile) {
-        userMobile.addEventListener('input', () => {
-            userMobile.value = userMobile.value.replace(/\D/g, '').slice(0, 10);
-            const val = userMobile.value;
-            if (!val) { clearErr(userMobile, mobileError); return; }
-            if (val.length !== 10) setErr(userMobile, mobileError, 'Mobile number must be 10 digits');
-            else clearErr(userMobile, mobileError);
-        });
-    }
+    userName?.addEventListener('input', () => {
+        const val = userName.value.trim();
+        if (!val) return clearFieldState(userName, nameError);
+        const err = checkName(val);
+        err ? setFieldInvalid(userName, nameError, err) : setFieldValid(userName, nameError);
+    });
+    userMobile?.addEventListener('input', () => {
+        userMobile.value = userMobile.value.replace(/\D/g, '').slice(0, 10);
+        const val = userMobile.value;
+        if (!val) return clearFieldState(userMobile, mobileError);
+        // Only flag length once they've finished typing, to avoid nagging mid-entry
+        if (val.length < 10) return clearFieldState(userMobile, mobileError);
+        setFieldValid(userMobile, mobileError);
+    });
+    userMobile?.addEventListener('blur', () => {
+        const val = userMobile.value.trim();
+        if (val && val.length !== 10) setFieldInvalid(userMobile, mobileError, checkMobile(val));
+    });
 
     authForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const nameVal = userName?.value.trim() || '';
         const mobileVal = userMobile?.value.trim() || '';
-        let valid = true;
+        const nameErr = checkName(nameVal);
+        const mobileErr = checkMobile(mobileVal);
 
-        if (!nameVal) {
-            setErr(userName, nameError, 'Name is required');
-            valid = false;
-        } else if (!/^[A-Za-z\s.'-]+$/.test(nameVal)) {
-            setErr(userName, nameError, 'Name can only contain letters');
-            valid = false;
-        } else if (nameVal.length > 50) {
-            setErr(userName, nameError, 'Name cannot exceed 50 characters');
-            valid = false;
-        } else {
-            clearErr(userName, nameError);
-        }
+        nameErr ? setFieldInvalid(userName, nameError, nameErr) : setFieldValid(userName, nameError);
+        mobileErr ? setFieldInvalid(userMobile, mobileError, mobileErr) : setFieldValid(userMobile, mobileError);
 
-        if (!mobileVal) {
-            setErr(userMobile, mobileError, 'Mobile number is required');
-            valid = false;
-        } else if (!/^\d{10}$/.test(mobileVal)) {
-            setErr(userMobile, mobileError, 'Mobile number must be 10 digits');
-            valid = false;
-        } else {
-            clearErr(userMobile, mobileError);
-        }
-
-        if (!valid) return;
-
-        const userObj = { name: nameVal, mobile: mobileVal };
-        localStorage.setItem('bite-user', JSON.stringify(userObj));
-
-        closeAuthModal();
-        updateAuthUI();
-        showToast(`Welcome, ${nameVal}! Login successful.`, 'success');
-
-        // 🔁 If the user was trying to checkout, resume checkout on this page
-        const pendingCheckout = sessionStorage.getItem('bite-pending-checkout');
-        if (pendingCheckout === '1') {
-            sessionStorage.removeItem('bite-pending-checkout');
-            setTimeout(() => {
-                performCheckout();
-            }, 800);
+        if (nameErr || mobileErr) {
+            showToast('Fix the highlighted fields and try again.', 'error', { title: 'Can\u2019t sign you in yet' });
+            (nameErr ? userName : userMobile)?.focus();
             return;
         }
 
-        // Otherwise, do the normal redirect
-        setTimeout(() => {
-            window.location.href = 'index.html';
-        }, 1400);
-    });
+        localStorage.setItem('bite-user', JSON.stringify({ name: nameVal, mobile: mobileVal }));
 
-    // Clean up pending-checkout flag when the user cancels login
-    const originalCloseAuthModal = closeAuthModal;
-    closeAuthModal = function () {
+        const resumeCheckout = sessionStorage.getItem('bite-pending-checkout') === '1';
         sessionStorage.removeItem('bite-pending-checkout');
-        originalCloseAuthModal();
-    };
+        closeAuthModal();
+        updateAuthUI();
+        showToast(`Welcome, ${nameVal}.`, 'success', { title: 'Signed in' });
+
+        if (resumeCheckout) setTimeout(performCheckout, 800);
+    });
 
     const logoutBtn = document.getElementById('logoutBtn');
     const signInLink = document.getElementById('signInLink');
@@ -1132,39 +1226,24 @@ function setupAuthValidation() {
             e.preventDefault();
             const currentUser = JSON.parse(localStorage.getItem('bite-user'));
             localStorage.removeItem('bite-user');
-            const navLinks = document.querySelector('.nav-links');
-            if (navLinks) navLinks.classList.remove('mobile-open');
+            document.querySelector('.nav-links')?.classList.remove('mobile-open');
             updateAuthUI();
-            showToast(`Goodbye${currentUser ? ', ' + currentUser.name : ''}! Logged out successfully.`, 'default');
-
-            // Delay redirect so the logout toast is visible before navigation
-            setTimeout(() => {
-                window.location.href = 'index.html';
-            }, 1400);
+            showToast(currentUser ? `See you soon, ${currentUser.name}.` : 'See you soon.', 'info', { title: 'Signed out' });
         });
     }
 
     if (signInLink) {
         signInLink.addEventListener('click', (e) => {
             e.preventDefault();
-            const currentUser = JSON.parse(localStorage.getItem('bite-user'));
-            if (!currentUser) {
-                if (authModal) authModal.style.display = 'flex';
-            }
+            if (!JSON.parse(localStorage.getItem('bite-user'))) openAuthModal();
         });
     }
 
-    function closeAuthModalAndClearPending() {
-        sessionStorage.removeItem('bite-pending-checkout');
-        closeAuthModal();
-    }
-
-    if (closeModal) closeModal.addEventListener('click', closeAuthModalAndClearPending);
-    if (authModal) {
-        authModal.addEventListener('click', (e) => {
-            if (e.target === authModal) closeAuthModalAndClearPending();
-        });
-    }
+    closeModal?.addEventListener('click', closeAuthModal);
+    authModal?.addEventListener('click', (e) => { if (e.target === authModal) closeAuthModal(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && authModal?.classList.contains('is-open')) closeAuthModal();
+    });
 }
 
 function updateAuthUI() {
@@ -1248,7 +1327,7 @@ function setupPartnerForms() {
             { input: document.getElementById('restaurantName'), errId: 'restaurantNameError', label: 'Restaurant name' },
             { input: document.getElementById('partnerPhone'), errId: 'partnerPhoneError', label: 'Phone number', phone: true },
             { input: document.getElementById('partnerCity'), errId: 'partnerCityError', label: 'City', letters: true }
-        ], 'Application submitted! We will contact you soon.');
+        ], { title: 'Application received', message: 'Our partnerships team will contact you soon.' });
     }
     const rideForm = document.getElementById('rideForm');
     if (rideForm) {
@@ -1256,44 +1335,60 @@ function setupPartnerForms() {
             { input: document.getElementById('riderName'), errId: 'riderNameError', label: 'Name', letters: true },
             { input: document.getElementById('riderPhone'), errId: 'riderPhoneError', label: 'Phone number', phone: true },
             { input: document.getElementById('riderCity'), errId: 'riderCityError', label: 'City', letters: true },
-            { input: document.getElementById('vehicleType'), errId: 'vehicleTypeError', label: 'Vehicle type', required: true }
-        ], 'Application submitted! Our team will reach out soon.');
+            { input: document.getElementById('vehicleType'), errId: 'vehicleTypeError', label: 'Vehicle type', select: true }
+        ], { title: 'Application received', message: 'Our team will reach out within 24 hours.' });
     }
 }
 
-function bindSimpleForm(form, fields, successMsg) {
-    const validateField = (field) => {
+function bindSimpleForm(form, fields, success) {
+    const getError = (field) => {
         const val = (field.input?.value || '').trim();
+        if (!val) return field.select ? `Select a ${field.label.toLowerCase()}.` : `Enter your ${field.label.toLowerCase()}.`;
+        if (field.phone && !/^\d{10}$/.test(val)) return `Phone number needs 10 digits. You entered ${val.length}.`;
+        if (field.letters && !/^[A-Za-z\s.'-]+$/.test(val)) return `${field.label} can only contain letters.`;
+        return '';
+    };
+    const validateField = (field, { quiet = false } = {}) => {
         const errEl = document.getElementById(field.errId);
-        if (field.input) field.input.style.borderColor = '';
-        if (errEl) errEl.textContent = '';
-
-        let error = '';
-        if (!val) error = `${field.label} is required`;
-        else if (field.phone && !/^\d{10}$/.test(val)) error = 'Must be 10 digits';
-        else if (field.letters && !/^[A-Za-z\s.'-]+$/.test(val)) error = `${field.label} can only contain letters`;
-
-        if (error) {
-            if (errEl) errEl.textContent = error;
-            if (field.input) field.input.style.borderColor = '#e74c3c';
-            return false;
-        }
+        const err = getError(field);
+        if (err) { setFieldInvalid(field.input, errEl, err); return false; }
+        quiet ? clearFieldState(field.input, errEl) : setFieldValid(field.input, errEl);
         return true;
     };
 
     fields.forEach(field => {
         if (!field.input) return;
-        const eventName = field.input.tagName === 'SELECT' ? 'change' : 'input';
-        field.input.addEventListener(eventName, () => {
+        const isSelect = field.input.tagName === 'SELECT';
+        field.input.addEventListener(isSelect ? 'change' : 'input', () => {
             if (field.phone) field.input.value = field.input.value.replace(/\D/g, '').slice(0, 10);
+            const val = field.input.value.trim();
+            const errEl = document.getElementById(field.errId);
+            if (!val) return clearFieldState(field.input, errEl);
+            // For phone numbers, wait until 10 digits before showing a result
+            if (field.phone && val.length < 10) return clearFieldState(field.input, errEl);
             validateField(field);
+        });
+        if (field.phone) field.input.addEventListener('blur', () => {
+            if (field.input.value.trim()) validateField(field);
         });
     });
 
     form.addEventListener('submit', (e) => {
         e.preventDefault();
-        const valid = fields.map(validateField).every(Boolean);
-        if (valid) { showToast(successMsg, 'success'); form.reset(); }
+        const results = fields.map(f => validateField(f));
+        const invalidCount = results.filter(r => !r).length;
+        if (invalidCount) {
+            showToast(
+                invalidCount === 1 ? 'One field needs your attention.' : `${invalidCount} fields need your attention.`,
+                'error',
+                { title: 'Can\u2019t submit yet' }
+            );
+            fields[results.indexOf(false)]?.input?.focus();
+            return;
+        }
+        showToast(success.message, 'success', { title: success.title });
+        form.reset();
+        fields.forEach(f => clearFieldState(f.input, document.getElementById(f.errId)));
     });
 }
 

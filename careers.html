@@ -1,27 +1,586 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Careers | QuickBite</title>
+    <meta name="description"
+        content="Join QuickBite. Explore open roles in engineering, design, operations, data and more.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <link rel="stylesheet" href="style.css">
+    <style>
+        .careers-hero {
+            background: linear-gradient(135deg, #282c3f 0%, #3d4152 100%);
+            padding: 100px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .careers-hero h1 {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            line-height: 1.1;
+        }
+
+        .careers-hero p {
+            font-size: 18px;
+            opacity: 0.9;
+            max-width: 620px;
+            margin: 0 auto 32px;
+            line-height: 1.7;
+        }
+
+        .careers-hero .hero-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .careers-hero .btn-outline {
+            border-color: rgba(255, 255, 255, 0.5);
+            color: #fff;
+        }
+
+        .careers-hero .btn-outline:hover {
+            background: #fff;
+            color: var(--secondary-color);
+        }
+
+        .facts {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            padding: 48px 0;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .facts h2 {
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+
+        .facts p {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .perks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 24px;
+        }
+
+        .perk-card {
+            background: var(--bg-offset);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .perk-card i {
+            font-size: 40px;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .perk-card h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+        }
+
+        .perk-card p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .culture-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .culture-card {
+            padding: 28px;
+            background: var(--white);
+            border-radius: 16px;
+            border: 1px solid #ececef;
+        }
+
+        .culture-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 8px;
+        }
+
+        .culture-card p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.65;
+        }
+
+        .teams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .team-tile {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 20px;
+            border: 1px solid #ececef;
+            border-radius: 14px;
+        }
+
+        .team-tile i {
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: #fff1e3;
+            color: var(--primary-color);
+            font-size: 22px;
+        }
+
+        .team-tile h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 2px;
+        }
+
+        .team-tile p {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        .jobs-section {
+            padding: 72px 0;
+        }
+
+        .jobs-section h2 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-align: center;
+            color: var(--secondary-color);
+        }
+
+        .jobs-sub {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .chip {
+            padding: 9px 18px;
+            border-radius: 999px;
+            border: 1px solid #d4d5d9;
+            background: var(--white);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .chip:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .chip.active {
+            background: var(--secondary-color);
+            border-color: var(--secondary-color);
+            color: #fff;
+        }
+
+        .job-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .job-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 25px;
+            border: 1px solid #eee;
+            border-radius: 12px;
+            transition: var(--transition);
+            background: var(--white);
+        }
+
+        .job-item:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-color);
+        }
+
+        .job-info h3 {
+            font-size: 20px;
+            color: var(--secondary-color);
+            margin-bottom: 5px;
+        }
+
+        .job-info p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .job-apply {
+            flex: 0 0 auto;
+            background: var(--bg-offset);
+            color: var(--secondary-color);
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .job-item:hover .job-apply,
+        .job-apply:focus-visible {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .job-apply:focus-visible {
+            outline: 3px solid var(--secondary-color);
+            outline-offset: 2px;
+        }
+
+        .jobs-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .jobs-note {
+            text-align: center;
+            margin-top: 28px;
+            font-size: 15px;
+            color: var(--text-muted);
+        }
+
+        .jobs-note a {
+            color: var(--primary-color);
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        .process {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            counter-reset: step;
+        }
+
+        .process-step {
+            padding: 26px;
+            background: var(--white);
+            border-radius: 16px;
+            border: 1px solid #ececef;
+        }
+
+        .process-step::before {
+            counter-increment: step;
+            content: counter(step);
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            margin-bottom: 14px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: #fff;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .process-step h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--secondary-color);
+            margin-bottom: 6px;
+        }
+
+        .process-step p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 900px) {
+
+            .facts,
+            .process {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .culture-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .careers-hero {
+                padding: 64px 20px;
+            }
+
+            .careers-hero h1 {
+                font-size: 34px;
+            }
+
+            .careers-hero p {
+                font-size: 16px;
+            }
+
+            .jobs-section {
+                padding: 48px 0;
+            }
+
+            .jobs-section h2 {
+                font-size: 26px;
+            }
+
+            .job-item {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 20px;
+            }
+
+            .job-apply {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .process {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
+
 <body data-page="careers">
     <div id="site-header"></div>
-    <main class="container offers-page">
-        <h1>Careers at QuickBite</h1>
-        <p style="color: var(--text-muted); line-height: 1.7; max-width: 800px;">
-            Join us in building the future of delivery. We're hiring across engineering, design, operations, and more.
-            Explore open roles and be part of a team that delivers happiness.
-        </p>
+
+    <main>
+        <section class="careers-hero">
+            <h1>Build the future of delivery.</h1>
+            <p>Join a team of passionate problem-solvers, engineers, and dreamers. We're not just delivering food; we're
+                delivering joy.</p>
+            <div class="hero-actions">
+
+                <a href="about.html" class="btn btn-outline">About QuickBite</a>
+            </div>
+        </section>
+
+        <div class="container">
+            <section class="facts" aria-label="Working at QuickBite">
+                <div>
+                    <h2>500+</h2>
+                    <p>Cities we serve</p>
+                </div>
+                <div>
+                    <h2>4</h2>
+                    <p>Hubs, plus remote roles</p>
+                </div>
+                <div>
+                    <h2>6</h2>
+                    <p>Teams hiring</p>
+                </div>
+                <div>
+                    <h2>10</h2>
+                    <p>Open roles right now</p>
+                </div>
+            </section>
+        </div>
+
+        <section class="cp-section">
+            <div class="container">
+                <div class="cp-head">
+                    <h2>Perks that make a difference</h2>
+                    <p>We take care of you and your family, so you can do your best work.</p>
+                </div>
+                <div class="perks-grid">
+                    <div class="perk-card"><i class="ph ph-heartbeat"></i>
+                        <h3>Health &amp; Wellness</h3>
+                        <p>Comprehensive medical insurance for you and your family, plus mental health support.</p>
+                    </div>
+                    <div class="perk-card"><i class="ph ph-laptop"></i>
+                        <h3>Flexible Work</h3>
+                        <p>We believe in outcomes, not hours. Enjoy flexible working arrangements and remote options.
+                        </p>
+                    </div>
+                    <div class="perk-card"><i class="ph ph-graduation-cap"></i>
+                        <h3>Learning Budget</h3>
+                        <p>Annual stipend for courses, conferences, and books to keep your skills sharp.</p>
+                    </div>
+                    <div class="perk-card"><i class="ph ph-fork-knife"></i>
+                        <h3>Food Allowance</h3>
+                        <p>Monthly QuickBite credits so you can taste the best food your city has to offer.</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="cp-section tint">
+            <div class="container">
+                <div class="cp-head">
+                    <h2>How we work</h2>
+                    <p>A few habits that shape our days.</p>
+                </div>
+                <div class="culture-grid">
+                    <div class="culture-card">
+                        <h3>Small teams, real ownership</h3>
+                        <p>Teams are kept small so everyone owns something meaningful, from first idea to launch and
+                            beyond.</p>
+                    </div>
+                    <div class="culture-card">
+                        <h3>Learn from the field</h3>
+                        <p>Everyone spends time with restaurants, riders and customers. Our best ideas come from
+                            watching real orders.</p>
+                    </div>
+                    <div class="culture-card">
+                        <h3>Write it down, then move</h3>
+                        <p>We decide with short written docs and clear owners, so work keeps moving without endless
+                            meetings.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cp-section">
+            <div class="container">
+                <div class="cp-head">
+                    <h2>Teams you could join</h2>
+                    <p>Hundreds of problems, one shared goal: getting the right order to the right door.</p>
+                </div>
+                <div class="teams-grid">
+
+                    <div class="team-tile"><i class="ph ph-pen-nib"></i>
+                        <div>
+                            <h3>Design</h3>
+                            <p>Simple, accessible experiences for customers, restaurants and riders.</p>
+                        </div>
+                    </div>
+                    <div class="team-tile"><i class="ph ph-truck"></i>
+                        <div>
+                            <h3>Operations</h3>
+                            <p>City teams keeping kitchens, riders and deliveries running smoothly.</p>
+                        </div>
+                    </div>
+
+                    <div class="team-tile"><i class="ph ph-megaphone"></i>
+                        <div>
+                            <h3>Marketing</h3>
+                            <p>Stories and campaigns that bring people back to the app.</p>
+                        </div>
+                    </div>
+                    <div class="team-tile"><i class="ph ph-headset"></i>
+                        <div>
+                            <h3>Support</h3>
+                            <p>The people who make things right when an order goes wrong.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+
+        <section class="cp-section">
+            <div class="container">
+                <div class="cp-head">
+                    <h2>What happens after you apply</h2>
+                    <p>A clear, respectful process. You'll always know where you stand.</p>
+                </div>
+                <div class="process">
+                    <div class="process-step">
+                        <h3>Application review</h3>
+                        <p>A real person reads your application and replies, usually within a week.</p>
+                    </div>
+                    <div class="process-step">
+                        <h3>Intro conversation</h3>
+                        <p>A short call to talk about your experience, goals and what the role involves.</p>
+                    </div>
+                    <div class="process-step">
+                        <h3>Skills round</h3>
+                        <p>A practical exercise or discussion related to the work you'd actually do.</p>
+                    </div>
+                    <div class="process-step">
+                        <h3>Meet the team</h3>
+                        <p>Talk with future teammates and leaders, then receive a decision and offer.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cp-section tint">
+            <div class="container">
+                <div class="cp-head">
+                    <h2>Hiring questions</h2>
+                </div>
+                <div class="cp-faq">
+                    <details>
+                        <summary>Do I need to live in a hub city?</summary>
+                        <p>Not for every role. Each listing shows whether it's based in Bangalore, Mumbai or another
+                            hub, or open to remote candidates.</p>
+                    </details>
+                    <details>
+                        <summary>Can I apply to more than one role?</summary>
+                        <p>Yes, but we suggest applying to the one or two that fit you best. Tell us in your application
+                            if you're open to related roles.</p>
+                    </details>
+                    <details>
+                        <summary>I'm a fresher. Are there roles for me?</summary>
+                        <p>Yes. Look for roles that mention early-career or associate levels, or use "Tell us about
+                            yourself" to share your interests.</p>
+                    </details>
+                    <details>
+                        <summary>Want to deliver with QuickBite instead?</summary>
+                        <p>Delivery partner applications run separately. Head to <a href="ride.html"
+                                style="color: var(--primary-color); font-weight: 600;">Ride with us</a> to sign up.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
     </main>
+
     <div id="site-footer"></div>
     <div id="site-modals"></div>
     <script src="script.js"></script>
 </body>
+
 </html>
