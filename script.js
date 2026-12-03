@@ -63,8 +63,8 @@ const footerHTML = `
                     <span>QuickBite</span>
                 </a>
                 <ul>
-                    <li>© 2026 Bundl Technologies Pvt. Ltd</li>
-                </ul>
+    <li>© 2026 Latha. All Rights Reserved.</li>
+</ul>
             </div>
             <div class="footer-col">
                 <h4>Company</h4>
@@ -756,7 +756,7 @@ window.addFoodToCart = function (resId, idx, foodName, price, image) {
         quantity: 1
     });
     saveAndRenderCart();
-    showToast(foodName, 'success', { title: 'Added to cart', action: { label: 'View cart', onClick: openCartDrawer } });
+    showToast(foodName, 'success', { title: 'Added to cart' });
 };
 
 function setupRestaurantModal() {
@@ -784,7 +784,7 @@ window.addToCart = function (resId) {
         quantity: 1
     });
     saveAndRenderCart();
-    showToast(restaurant.name, 'success', { title: 'Added to cart', action: { label: 'View cart', onClick: openCartDrawer } });
+    showToast(restaurant.name, 'success', { title: 'Added to cart' });
 };
 
 window.updateQuantity = function (index, change) {
